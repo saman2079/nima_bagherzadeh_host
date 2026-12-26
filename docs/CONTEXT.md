@@ -26,7 +26,8 @@ client's host has no Node.js. No deadline; built stage by stage.
 `.github/workflows/e2e.yml` builds the assets (`.github/actions/build-assets`, shared with the deploy), lays
 the files out like DirectAdmin and serves them with Apache + PHP (`tests/start-host.sh`): PHP 8.0 with
 MariaDB and PHP 8.3 with MySQL. `tests/smoke.py` checks the site and panel over HTTP, `tests/browser.py`
-takes desktop and phone screenshots (artifact `screenshots`), and any PHP warning in the log fails the run.
+takes desktop and phone screenshots (artifact and
+the force-replaced `screenshots` branch), and any PHP warning in the log fails the run.
 It does not cover the real host: FTP, Nginx in front, host limits.
 
 ## Pages
