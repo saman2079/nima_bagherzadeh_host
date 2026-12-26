@@ -30,7 +30,14 @@ with sync_playwright() as p:
                            ("article", "/articles/first-light"), ("about", "/about")]:
             shoot(page, f"{device}-{name}", path)
         page.goto(BASE + "/watch/v1?demo=1&from=first-light")
-        page.wait_for_selector("[data-loading]", state="hidden", timeout=120000)
+        try:
+            page.wait_for_selector("[data-loading]", state="hidden", timeout=60000)
+        except Exception:
+            state = page.evaluate("() => JSON.stringify({percent: document.querySelector('[data-percent]').textContent,"
+                                  " canvas: !!document.querySelector('[data-mount] canvas'),"
+                                  " scripts: [...document.scripts].map(s => s.src)})")
+            page.screenshot(path=f"screenshots/{device}-hall-stuck.jpg", type="jpeg", quality=60)
+            raise SystemExit(f"the 3D hall never opened: {state}; errors: {errors}")
         page.click("[data-act=skip]")
         page.wait_for_timeout(8000)
         page.screenshot(path=f"screenshots/{device}-hall.jpg", type="jpeg", quality=70)
