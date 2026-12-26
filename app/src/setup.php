@@ -43,11 +43,14 @@ function handle_setup(): void
         }
         if ($json !== null) {
             $count = import_content(db(), $json);
-            $message .= sprintf(' محتوا وارد شد: %d مقاله و %d ویدیو.', $count['posts'], $count['videos']);
+            $message .= fa_digits(sprintf(' محتوا وارد شد: %d مقاله و %d ویدیو.', $count['posts'], $count['videos']));
         }
         render('setup', ['message' => $message, 'ok' => true]);
     } catch (Throwable $error) {
-        error_log((string) $error);
+        // A refused input is shown on the page; only real failures belong in the log.
+        if (!$error instanceof InvalidArgumentException) {
+            error_log((string) $error);
+        }
         render('setup', ['message' => $error->getMessage(), 'ok' => false], 500);
     }
 }

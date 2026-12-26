@@ -21,6 +21,14 @@ client's host has no Node.js. No deadline; built stage by stage.
 - `.github/workflows/deploy.yml` -> PHP 8.0 and JS syntax checks, builds the CSS with the pinned Tailwind
   standalone CLI, fetches the fonts from the Next.js repo, then FTPS upload with `lftp`.
 
+## Testing without the host
+
+`.github/workflows/e2e.yml` builds the assets (`.github/actions/build-assets`, shared with the deploy), lays
+the files out like DirectAdmin and serves them with Apache + PHP (`tests/start-host.sh`): PHP 8.0 with
+MariaDB and PHP 8.3 with MySQL. `tests/smoke.py` checks the site and panel over HTTP, `tests/browser.py`
+takes desktop and phone screenshots (artifact `screenshots`), and any PHP warning in the log fails the run.
+It does not cover the real host: FTP, Nginx in front, host limits.
+
 ## Pages
 
 `/`, `/work`, `/articles`, `/articles/<slug>`, `/watch/<id>` (2D hall), `/about`, 404.
