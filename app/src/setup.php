@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+const SETUP_KEY_MIN_LENGTH = 16;
+const SETUP_FILE_MAX_BYTES = 2 * 1024 * 1024;
+
+/**
+ * /setup: creates the tables and runs the one-time import.
+ * The page does not exist unless config.php holds a long enough setup_key.
+ */
+function handle_setup(): void
+{
+    $key = (string) (app_config()['setup_key'] ?? '');
+    if (strlen($key) < SETUP_KEY_MIN_LENGTH) {
+        render('404', [], 404);
+        return;
+    }
+
+    header('Cache-Control: no-store');
+
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        render('setup', ['message' => null, 'ok' => false]);
+        return;
+    }
+
+    $given = $_POST['setup_key'] ?? '';
+    if (!is_string($given) || !hash_equals($key, $given)) {
+        render('setup', ['message' => 'کلید نصب درست نیست.', 'ok' => false], 403);
+        return;
+    }
+
+    // Only the holder of the key gets this far, so error details are shown to help.
+    try {
+        $json = uploaded_content();
+        create_tables(db());
+        $message = 'جدول‌ها آماده‌اند.';
+        if ($json !== null) {
+            $count = import_content(db(), $json);
+            $message = sprintf('انجام شد: %d مقاله و %d ویدیو وارد شد.', $count['posts'], $count['videos']);
+        }
+        render('setup', ['message' => $message, 'ok' => true]);
+    } catch (Throwable $error) {
+        error_log((string) $error);
+        render('setup', ['message' => $error->getMessage(), 'ok' => false], 500);
+    }
+}
+
+/** Contents of the uploaded file, or null if none was chosen. */
+function uploaded_content(): ?string
+{
+    $file = $_FILES['content'] ?? null;
+    if ($file === null || $file['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+    if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > SETUP_FILE_MAX_BYTES
+        || !is_uploaded_file($file['tmp_name'])) {
+        throw new InvalidArgumentException('فایل آپلود نشد (حداکثر ۲ مگابایت).');
+    }
+
+    return (string) file_get_contents($file['tmp_name']);
+}

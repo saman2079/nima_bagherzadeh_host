@@ -6,6 +6,8 @@
   - [ ] Owner: subdomain, FTP account, GitHub secrets and variables.
   - [ ] First green upload; record the PHP version and limits in `CONTEXT.md`.
 - [ ] 2. MySQL schema + first data import.
+  - [x] Schema, `/setup` installer and importer, database status on the health page (not run on MySQL yet).
+  - [ ] Owner: create the database and `config.php`, run `/setup`.
 - [ ] 3. Public pages in PHP with the same design.
 - [ ] 4. Admin panel (login, articles, videos, settings, uploads).
 - [ ] 5. Cinema hall + presence.

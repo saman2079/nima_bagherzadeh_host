@@ -10,6 +10,9 @@ ini_set('log_errors', '1');
 date_default_timezone_set('Asia/Tehran');
 
 require __DIR__ . '/src/http.php';
+require __DIR__ . '/src/db.php';
+require __DIR__ . '/src/import.php';
+require __DIR__ . '/src/setup.php';
 require __DIR__ . '/src/health.php';
 
 set_exception_handler(static function (Throwable $error): void {
@@ -26,9 +29,14 @@ header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header_remove('X-Powered-By');
 
-// Routes. Stage 1 has only the health page.
-if (request_path() === '/') {
-    render('health', ['report' => health_report()]);
-} else {
-    render('404', [], 404);
+// Routes. Until the public pages exist: the health page and the installer.
+switch (request_path()) {
+    case '/':
+        render('health', ['report' => health_report()]);
+        break;
+    case '/setup':
+        handle_setup();
+        break;
+    default:
+        render('404', [], 404);
 }

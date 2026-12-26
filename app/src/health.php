@@ -37,5 +37,20 @@ function health_report(): array
         'version'    => $version,
         'extensions' => $extensions,
         'limits'     => $limits,
+        'database'   => database_status(),
     ];
+}
+
+/** Public page, so no error details here: they are in the server log. */
+function database_status(): string
+{
+    if (app_config() === null) {
+        return 'config.php ساخته نشده';
+    }
+    try {
+        return 'وصل (' . db()->getAttribute(PDO::ATTR_SERVER_VERSION) . ')';
+    } catch (Throwable $error) {
+        error_log((string) $error);
+        return 'وصل نشد';
+    }
 }

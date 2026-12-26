@@ -25,6 +25,7 @@
     <dl>
         <div><dt>نسخه‌ی PHP</dt><dd dir="ltr"><?= e($report['php']) ?></dd></div>
         <div><dt>وب‌سرور</dt><dd dir="ltr"><?= e($report['server']) ?></dd></div>
+        <div><dt>دیتابیس</dt><dd><?= e($report['database']) ?></dd></div>
         <div><dt>نسخه‌ی آپلودشده</dt><dd dir="ltr"><?= e($report['version']) ?></dd></div>
     </dl>
 
