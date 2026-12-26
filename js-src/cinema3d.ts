@@ -44,7 +44,8 @@ const show = (name: string, visible: boolean) => root.querySelectorAll<HTMLEleme
 const fmt = (x: number) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
 
 // read every frame by the scene
-const ctl = { focus: false, skip: false, lights: 0, wet: 1, fx: true, recenter: false, manual: null as number | null, replay: () => {}, setSrc: (_url: string) => {} };
+const controls = { focus: false, skip: false, lights: 0, wet: 1, fx: true, recenter: false, manual: null as number | null, replay: () => {}, setSrc: (_url: string) => {} };
+const ctl = { current: controls }; // the scene code reads it as ctl.current, like the React ref
 const videoElRef = { current: null as HTMLVideoElement | null };
 const occRef = { current: [] as Occupant[] };
 const syncRef = { current: null as (() => void) | null };
@@ -102,7 +103,7 @@ function setFlash(value: { side: 'l' | 'r'; id: number } | null) {
 const togglePlay = () => {
   const v = videoElRef.current;
   if (!v) return;
-  if (v.ended) { ctl.replay(); return; }
+  if (v.ended) { controls.replay(); return; }
   if (v.paused) { v.play().catch(() => {}); setPlaying(true); } else { v.pause(); setPlaying(false); }
 };
 const seekBy = (sec: number) => {
@@ -118,25 +119,25 @@ const toggleMute = () => {
 const fullscreen = () => root.requestFullscreen?.() ?? Promise.resolve();
 
 const actions: Record<string, (el: HTMLElement) => void> = {
-  skip: () => { ctl.skip = true; },
+  skip: () => { controls.skip = true; },
   focus: (el) => {
-    ctl.focus = !ctl.focus;
-    ctl.recenter = true;
-    el.classList.toggle('text-accent', ctl.focus);
+    controls.focus = !controls.focus;
+    controls.recenter = true;
+    el.classList.toggle('text-accent', controls.focus);
     // on phones the picture mode goes fullscreen and asks for landscape, so the film fills the screen
     if (!window.matchMedia('(pointer: coarse)').matches) return;
     const orientation = screen.orientation as any;
-    if (ctl.focus) fullscreen().then(() => orientation.lock?.('landscape')).catch(() => {});
+    if (controls.focus) fullscreen().then(() => orientation.lock?.('landscape')).catch(() => {});
     else {
       try { orientation.unlock?.(); } catch { /* ignore */ }
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     }
   },
-  recenter: () => { ctl.recenter = true; },
-  lights: () => { ctl.manual = (ctl.manual ?? ctl.lights) > 0.5 ? 0 : 1; },
-  effects: () => { ctl.fx = !ctl.fx; setFx(ctl.fx); },
+  recenter: () => { controls.recenter = true; },
+  lights: () => { controls.manual = (controls.manual ?? controls.lights) > 0.5 ? 0 : 1; },
+  effects: () => { controls.fx = !controls.fx; setFx(controls.fx); },
   fullscreen: () => { fullscreen().catch(() => {}); },
-  replay: () => ctl.replay(),
+  replay: () => controls.replay(),
   toggle: togglePlay,
   back: () => seekBy(-10),
   forward: () => seekBy(10),
@@ -147,8 +148,8 @@ const actions: Record<string, (el: HTMLElement) => void> = {
     el.textContent = `${next}x`;
   },
   sound: (el) => {
-    ctl.wet = ctl.wet > 0 ? 0 : 1;
-    const on = ctl.wet > 0;
+    controls.wet = controls.wet > 0 ? 0 : 1;
+    const on = controls.wet > 0;
     el.setAttribute('aria-pressed', String(on));
     el.classList.toggle('bg-accent', on);
     el.classList.toggle('text-bg', on);
@@ -177,7 +178,7 @@ $<HTMLInputElement>('[data-volume]')?.addEventListener('input', (e) => {
 });
 $<HTMLSelectElement>('[data-quality]')?.addEventListener('change', (e) => {
   const chosen = (e.target as HTMLSelectElement).value;
-  ctl.setSrc(chosen === 'auto' ? autoPick(video) : chosen);
+  controls.setSrc(chosen === 'auto' ? autoPick(video) : chosen);
 });
 
 window.addEventListener('keydown', (e) => {
