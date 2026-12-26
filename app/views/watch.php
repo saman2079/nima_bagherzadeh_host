@@ -10,7 +10,7 @@ $isFile = $video['provider'] === 'file' && $embed !== null;
     <div class="theater-beam pointer-events-none absolute inset-x-0 top-0 h-[85%]"></div>
     <canvas data-dust aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
 
-    <div class="absolute inset-x-0 top-[9%] mx-auto w-[min(92vw,1100px)]">
+    <div class="absolute inset-x-0 top-[9%] mx-auto w-[min(92vw,1100px,115dvh)]">
         <div class="theater-screen relative aspect-video overflow-hidden rounded-md bg-black" data-screen>
             <?php if ($isFile): ?>
                 <video src="<?= e($embed) ?>" controls playsinline <?php if (safe_url($video['poster_url'])): ?>poster="<?= e($video['poster_url']) ?>"<?php endif; ?> class="absolute inset-0 h-full w-full bg-black"></video>
