@@ -1,0 +1,77 @@
+name: Deploy to host
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "public/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Oldest PHP we support, so newer syntax is caught before it reaches the host.
+      - name: PHP syntax check
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src php:8.0-cli \
+            sh -c 'find app public -name "*.php" -print0 | xargs -0 -n1 php -l'
+
+  deploy:
+    needs: lint
+    runs-on: ubuntu-latest
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_APP_DIR: ${{ vars.FTP_APP_DIR }}
+      FTP_PUBLIC_DIR: ${{ vars.FTP_PUBLIC_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check settings
+        id: settings
+        run: |
+          if [ -z "$FTP_HOST$FTP_USER$FTP_PASSWORD" ]; then
+            echo "::warning::FTP secrets are not set yet, upload skipped. See README.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          for name in FTP_HOST FTP_USER FTP_PASSWORD FTP_APP_DIR FTP_PUBLIC_DIR; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set"; exit 1; fi
+          done
+          # public/index.php looks for a folder with exactly this name.
+          app_dir="${FTP_APP_DIR%/}"
+          if [ "${app_dir##*/}" != "nima_app" ]; then
+            echo "::error::FTP_APP_DIR must end with nima_app"; exit 1
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload over FTPS
+        if: steps.settings.outputs.ready == 'true'
+        run: |
+          echo "${GITHUB_SHA::7}" > app/version.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          export LFTP_PASSWORD="$FTP_PASSWORD"
+          # Nothing is ever deleted on the host (no --delete), on purpose.
+          # The app goes first, so new public files never meet an old app.
+          lftp <<EOF
+          set cmd:fail-exit true
+          set net:max-retries 2
+          set net:timeout 30
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate yes
+          set ftp:list-options -a
+          open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
+          mkdir -p -f "$FTP_APP_DIR" "$FTP_PUBLIC_DIR"
+          mirror --reverse --verbose app "$FTP_APP_DIR"
+          mirror --reverse --verbose public "$FTP_PUBLIC_DIR"
+          EOF

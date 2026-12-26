@@ -1,0 +1,3 @@
+# Safety net: this folder belongs outside the web root. If it is ever placed
+# inside by mistake, deny all web access.
+Require all denied

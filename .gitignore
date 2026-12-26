@@ -1,0 +1,10 @@
+# Secrets: database password and other host-only settings.
+/app/config.php
+.env*
+
+# Written by the deploy workflow.
+/app/version.txt
+
+# Runtime files.
+*.log
+.DS_Store

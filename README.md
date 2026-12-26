@@ -1,1 +1,66 @@
-# nima_bagherzadeh_host
+# سایت نیما باقرزاده (نسخه‌ی هاست: PHP + MySQL)
+
+همان سایت [نسخه‌ی Next.js](https://github.com/saman2079/nima_bagherzadeh)، بازنویسی‌شده برای هاست DirectAdmin بدون Node.js.
+
+## راه‌اندازی دیپلوی (فقط یک بار)
+
+هر بار که کد روی `main` برود، GitHub Actions آن را روی هاست آپلود می‌کند.
+
+### ۱. ساب‌دامین تست
+
+در DirectAdmin از بخش **Subdomain Management** ساب‌دامین `test` را بساز و برایش SSL رایگان را فعال کن.
+
+بعد در **File Manager** ببین پوشه‌اش کجاست. معمولاً این است:
+`domains/<دامنه>/public_html/test`
+
+### ۲. اکانت FTP
+
+بهتر است یک اکانت FTP جدا بسازی که پوشه‌ی ریشه‌اش `domains/<دامنه>` باشد (نه کل اکانت هاست).
+
+### ۳. تنظیمات GitHub
+
+در ریپو: **Settings → Secrets and variables → Actions**
+
+تب **Secrets**:
+
+| اسم | مقدار |
+| --- | --- |
+| `FTP_HOST` | آدرس FTP، ترجیحاً همان اسم سروری که گواهی SSL دارد |
+| `FTP_USER` | نام کاربری FTP |
+| `FTP_PASSWORD` | رمز FTP |
+
+تب **Variables** (مسیرها نسبت به ریشه‌ی همان اکانت FTP):
+
+| اسم | مقدار |
+| --- | --- |
+| `FTP_APP_DIR` | `nima_app` |
+| `FTP_PUBLIC_DIR` | `public_html/test` |
+
+رمز را هیچ‌وقت داخل کد یا چت نگذار.
+
+### ۴. اجرا
+
+تب **Actions → Deploy to host → Run workflow**. بعد `https://test.<دامنه>` را باز کن.
+باید صفحه‌ی «سلام» با نسخه‌ی PHP را ببینی.
+
+## اگر خطا داد
+
+| خطا | معنی |
+| --- | --- |
+| Timeout یا Connection refused | احتمالاً هاست IP خارج از ایران (سرورهای GitHub) را بسته |
+| Certificate verification | `FTP_HOST` با گواهی SSL سرور یکی نیست؛ از پشتیبانی هاست اسم سرور را بپرس |
+| Login incorrect | نام کاربری یا رمز FTP |
+| `Application folder not found` در سایت | `FTP_APP_DIR` جای درستی نیست؛ باید بیرون از `public_html` و بالای پوشه‌ی ساب‌دامین باشد |
+
+## ساختار
+
+| پوشه | روی هاست | کار |
+| --- | --- | --- |
+| `public/` | پوشه‌ی وب (`public_html/test`) | فقط `index.php` و فایل‌های استاتیک |
+| `app/` | `nima_app` (بیرون از وب) | کد PHP، صفحه‌ها، تنظیمات |
+
+## اجرا روی کامپیوتر خودت
+
+```bash
+php -S localhost:8000 -t public public/index.php
+```

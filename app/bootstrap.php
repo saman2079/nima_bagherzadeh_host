@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+// Errors go to the server log, never to the visitor.
+error_reporting(E_ALL);
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
+
+date_default_timezone_set('Asia/Tehran');
+
+require __DIR__ . '/src/http.php';
+require __DIR__ . '/src/health.php';
+
+set_exception_handler(static function (Throwable $error): void {
+    error_log((string) $error);
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=UTF-8');
+    }
+    echo 'خطایی رخ داد. لطفاً کمی بعد دوباره تلاش کنید.';
+});
+
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header_remove('X-Powered-By');
+
+// Routes. Stage 1 has only the health page.
+if (request_path() === '/') {
+    render('health', ['report' => health_report()]);
+} else {
+    render('404', [], 404);
+}
