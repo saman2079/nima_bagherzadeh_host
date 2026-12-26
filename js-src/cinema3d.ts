@@ -9,6 +9,8 @@ const config = JSON.parse(root.dataset.config!) as { id: string; url: string | n
 const video = { id: config.id, embedUrl: config.url, qualities: config.qualities };
 const isFile = !!config.url;
 
+const COLS = 5; // the plain built-in room, used only if hall.glb cannot load
+const ROWS = 3;
 const labelHeight = (l: string) => (/4k/i.test(l) ? 2160 : /2k/i.test(l) ? 1440 : parseInt(l) || 0);
 
 // "Auto": the biggest rendition that fits the screen and the connection (original file if there are no renditions).
