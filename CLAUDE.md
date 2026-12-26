@@ -20,5 +20,6 @@ PHP + MySQL edition of Nima Bagherzadeh's site, for a DirectAdmin host without N
 
 - Plain PHP, no framework, no Composer, nothing that needs a build on the host (CSS is built in GitHub Actions). Minimum PHP 8.0 until the host version is known.
 - Only `public/index.php` is web-reachable PHP; everything else lives in `app/`.
+- Every admin POST checks the CSRF token; every `/admin` route requires `is_admin()`.
 - Every printed dynamic value goes through `e()`. Every query uses PDO prepared statements.
 - Secrets live in `app/config.php` on the host only (git-ignored), or in GitHub Actions secrets.

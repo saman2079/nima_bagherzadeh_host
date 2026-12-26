@@ -24,7 +24,21 @@ client's host has no Node.js. No deadline; built stage by stage.
 ## Pages
 
 `/`, `/work`, `/articles`, `/articles/<slug>`, `/watch/<id>` (2D hall), `/about`, 404.
-`/health` and `/setup` are temporary tools. Routes: `app/src/pages.php`.
+`/health` is a temporary tool. `/setup` also resets the admin password. Routes: `app/src/pages.php`.
+
+## Admin panel
+
+`/admin` (routes and saving in `app/src/admin.php`, login in `auth.php`, views in `views/admin/`).
+PHP sessions in `app/storage/sessions`, CSRF token on every POST, 8 failed logins per IP per 15 minutes.
+The account lives in the `admins` table and is created on `/setup` (run it again on an existing database:
+it only adds missing tables).
+
+Uploads go in 900 KB chunks to `/admin/upload` (up to 500 MB, so host limits do not matter); the type is
+read from the content; files land in `public/uploads/`, where nothing can execute. Deleting a post or
+video leaves its files on disk.
+
+The editor is Tiptap (`js-src/editor.js`), bundled in GitHub Actions with the dependencies of a pinned
+commit of the Next.js repo. Toolbar icons are plain characters.
 
 ## Decisions
 

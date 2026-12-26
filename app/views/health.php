@@ -40,6 +40,13 @@
         <?php endforeach; ?>
     </dl>
 
+    <h2>اجازه‌ی نوشتن</h2>
+    <dl>
+        <?php foreach ($report['writable'] as $name => $ok): ?>
+            <div><dt dir="ltr"><?= e($name) ?></dt><dd class="<?= $ok ? '' : 'missing' ?>"><?= $ok ? 'دارد' : 'ندارد' ?></dd></div>
+        <?php endforeach; ?>
+    </dl>
+
     <h2>محدودیت‌ها</h2>
     <dl>
         <?php foreach ($report['limits'] as $name => $value): ?>

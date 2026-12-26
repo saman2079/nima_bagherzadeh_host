@@ -1,0 +1,6 @@
+# Only images and videos are served from here; nothing in this folder can ever run.
+Options -Indexes
+Require all denied
+<FilesMatch "\.(jpg|png|webp|mp4|webm)$">
+    Require all granted
+</FilesMatch>

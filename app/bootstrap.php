@@ -19,6 +19,10 @@ require __DIR__ . '/src/db.php';
 require __DIR__ . '/src/import.php';
 require __DIR__ . '/src/setup.php';
 require __DIR__ . '/src/health.php';
+require __DIR__ . '/src/auth.php';
+require __DIR__ . '/src/input.php';
+require __DIR__ . '/src/upload.php';
+require __DIR__ . '/src/admin.php';
 
 set_exception_handler(static function (Throwable $error): void {
     error_log((string) $error);

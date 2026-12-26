@@ -38,6 +38,10 @@ function health_report(): array
         'extensions' => $extensions,
         'limits'     => $limits,
         'database'   => database_status(),
+        'writable'   => [
+            'uploads' => is_writable(PUBLIC_DIR . '/uploads') || is_writable(PUBLIC_DIR),
+            'storage' => is_writable(__DIR__ . '/../storage') || is_writable(__DIR__ . '/..'),
+        ],
     ];
 }
 

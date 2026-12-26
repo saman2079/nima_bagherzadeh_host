@@ -39,4 +39,7 @@ if ($bootstrap === null) {
     exit('Application folder not found.');
 }
 
+// The uploads folder lives here.
+define('PUBLIC_DIR', __DIR__);
+
 require $bootstrap;

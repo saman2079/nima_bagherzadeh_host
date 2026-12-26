@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 function route(string $path): void
 {
-    if ($path === '/') {
+    if ($path === '/admin' || strpos($path, '/admin/') === 0) {
+        route_admin($path);
+    } elseif ($path === '/') {
         page('home', ['posts' => published_posts(3), 'videos' => published_videos(3), 'settings' => site_settings()]);
     } elseif ($path === '/work') {
         page('work', ['videos' => published_videos()], [

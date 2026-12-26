@@ -12,5 +12,7 @@
   - [x] Home, work, articles, article, about, 2D cinema hall, 404, scripts, CSS build (not seen in a browser yet).
   - [ ] Owner: compare with the current site on the test subdomain (phone and desktop).
 - [ ] 4. Admin panel (login, articles, videos, settings, uploads).
+  - [x] Code written (never run on a host or seen in a browser).
+  - [ ] Owner: run `/setup` with an admin e-mail and password, try saving and uploading.
 - [ ] 5. Cinema hall + presence.
 - [ ] 6. SEO files, media move, remove the health page, switch to the main domain.

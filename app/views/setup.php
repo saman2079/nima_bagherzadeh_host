@@ -28,7 +28,13 @@
         <label for="setup_key">کلید نصب (از config.php)</label>
         <input id="setup_key" name="setup_key" type="password" required autocomplete="off" dir="ltr">
 
-        <label for="content">فایل content.json (بدون فایل، فقط جدول‌ها ساخته می‌شوند)</label>
+        <label for="email">ایمیل ادمین (برای ساخت حساب یا عوض کردن رمز؛ وگرنه خالی)</label>
+        <input id="email" name="email" type="email" autocomplete="off" dir="ltr">
+
+        <label for="password">رمز ادمین (۱۲ تا ۷۲ کاراکتر)</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" dir="ltr">
+
+        <label for="content">فایل content.json (اختیاری؛ فقط روی دیتابیس خالی)</label>
         <input id="content" name="content" type="file" accept=".json,application/json">
 
         <button type="submit">اجرا</button>

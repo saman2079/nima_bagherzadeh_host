@@ -13,3 +13,9 @@
 /public/assets/app.css
 /public/assets/fonts/
 /.site-source/
+/public/assets/js/editor.js
+
+# Uploads and runtime data live only on the host.
+/public/uploads/*
+!/public/uploads/.htaccess
+/app/storage/

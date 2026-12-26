@@ -91,6 +91,16 @@ body {
 .rich pre code { background: none; padding: 0; }
 .rich hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--steel) 50%, transparent); }
 .rich img { border-radius: 1rem; max-width: 100%; height: auto; }
+/* Article editor in the admin panel. */
+.rich-editor .ProseMirror { outline: none; min-height: 18rem; }
+.rich-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--text-muted);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+}
+
 /* End credits in the cinema hall: article text scrolls up slowly. */
 @keyframes credits-roll { from { transform: translateY(70%); } to { transform: translateY(-105%); } }
 .credits-roll { animation: credits-roll 70s linear forwards; }

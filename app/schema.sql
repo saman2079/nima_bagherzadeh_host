@@ -71,3 +71,18 @@ CREATE TABLE IF NOT EXISTS presence (
     KEY presence_seen (video_id, last_seen),
     CONSTRAINT presence_video FOREIGN KEY (video_id) REFERENCES videos (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS admins (
+    id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    email         VARCHAR(191) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY admins_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Failed logins of the last minutes, to slow down password guessing.
+CREATE TABLE IF NOT EXISTS login_attempts (
+    ip           VARCHAR(45) CHARACTER SET ascii NOT NULL,
+    attempted_at DATETIME    NOT NULL,
+    KEY login_attempts_ip (ip, attempted_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

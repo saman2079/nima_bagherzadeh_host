@@ -6,7 +6,7 @@ const SETUP_KEY_MIN_LENGTH = 16;
 const SETUP_FILE_MAX_BYTES = 2 * 1024 * 1024;
 
 /**
- * /setup: creates the tables and runs the one-time import.
+ * /setup: creates the tables, sets the admin account and runs the one-time import.
  * The page does not exist unless config.php holds a long enough setup_key.
  */
 function handle_setup(): void
@@ -35,9 +35,15 @@ function handle_setup(): void
         $json = uploaded_content();
         create_tables(db());
         $message = 'جدول‌ها آماده‌اند.';
+
+        $email = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+        if ($email !== '') {
+            save_admin($email, is_string($_POST['password'] ?? null) ? $_POST['password'] : '');
+            $message .= ' حساب ادمین ذخیره شد.';
+        }
         if ($json !== null) {
             $count = import_content(db(), $json);
-            $message = sprintf('انجام شد: %d مقاله و %d ویدیو وارد شد.', $count['posts'], $count['videos']);
+            $message .= sprintf(' محتوا وارد شد: %d مقاله و %d ویدیو.', $count['posts'], $count['videos']);
         }
         render('setup', ['message' => $message, 'ok' => true]);
     } catch (Throwable $error) {
