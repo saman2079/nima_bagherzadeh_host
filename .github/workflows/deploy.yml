@@ -3,7 +3,7 @@ name: Deploy to host
 on:
   push:
     branches: [main]
-    paths: ["app/**", "public/**", "styles/**", "js-src/**", ".github/workflows/deploy.yml"]
+    paths: ["app/**", "public/**", "styles/**", "js-src/**", ".github/actions/**", ".github/workflows/deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -38,34 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # From the Next.js repo: the licensed fonts (not copied into this repo) and its lockfile, so the
-      # editor is built from exactly the same Tiptap versions. Pinned to one commit on purpose.
-      - uses: actions/checkout@v4
-        with:
-          repository: saman2079/nima_bagherzadeh
-          ref: b455c44d84179c756ed944bd29cec5cac85be731
-          sparse-checkout: app/fonts
-          path: .site-source
-
-      - name: Build editor
-        run: |
-          (cd .site-source && npm ci --ignore-scripts --no-audit --no-fund)
-          NODE_PATH="$PWD/.site-source/node_modules" .site-source/node_modules/.bin/esbuild js-src/editor.js \
-            --bundle --minify --format=iife --target=es2019 --outfile=public/assets/js/editor.js
-
-      # Runs even without FTP secrets, so a broken stylesheet is noticed early.
-      - name: Build assets
-        env:
-          TAILWIND_VERSION: v4.3.3
-          TAILWIND_SHA256: dc61b3ac6b8c9ca874c0cc4c57b2409791a64c5540404ca5f5367360babc313a
-        run: |
-          curl -sSfL -o "$RUNNER_TEMP/tailwindcss" \
-            "https://github.com/tailwindlabs/tailwindcss/releases/download/$TAILWIND_VERSION/tailwindcss-linux-x64"
-          echo "$TAILWIND_SHA256  $RUNNER_TEMP/tailwindcss" | sha256sum --check
-          chmod +x "$RUNNER_TEMP/tailwindcss"
-          "$RUNNER_TEMP/tailwindcss" --input styles/app.css --output public/assets/app.css --minify
-          mkdir -p public/assets/fonts
-          cp .site-source/app/fonts/*.ttf public/assets/fonts/
+      - uses: ./.github/actions/build-assets
 
       - name: Check settings
         id: settings

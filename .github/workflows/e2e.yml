@@ -1,0 +1,62 @@
+name: Test on a stand-in host
+
+# Apache + PHP + a real database, with the folders laid out as on DirectAdmin. Uses no secrets.
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "public/**", "styles/**", "js-src/**", "tests/**", ".github/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: PHP ${{ matrix.php }} + ${{ matrix.database }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: "8.0", database: "mariadb:10.6", screenshots: true }
+          - { php: "8.3", database: "mysql:8.0", screenshots: false }
+    services:
+      database:
+        image: ${{ matrix.database }}
+        env:
+          MYSQL_ROOT_PASSWORD: root-test-only
+          MYSQL_DATABASE: nima
+          MYSQL_USER: nima
+          MYSQL_PASSWORD: nima-test-only
+        ports: ["3306:3306"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-assets
+      - name: Start the stand-in host
+        run: bash tests/start-host.sh "${{ matrix.php }}"
+      - name: Smoke test
+        run: python3 tests/smoke.py
+      - name: Screenshots and browser errors
+        if: matrix.screenshots
+        run: |
+          pip install --quiet playwright==1.50.0
+          python3 -m playwright install --with-deps chromium > /dev/null
+          # The smoke test ends by tripping the login throttle; clear it for this login.
+          docker exec host php -r 'require "/srv/site/nima_app/src/db.php"; db()->exec("DELETE FROM login_attempts");'
+          python3 tests/browser.py
+      - name: PHP must not have complained
+        if: always()
+        run: |
+          docker logs host > host.log 2>&1 || true
+          if grep -E "PHP (Fatal|Parse|Warning|Notice|Deprecated)|Stack trace|Exception" host.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.screenshots
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore

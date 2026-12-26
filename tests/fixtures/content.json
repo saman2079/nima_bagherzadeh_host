@@ -1,0 +1,10 @@
+{"version":1,
+ "posts":[{"slug":"first-light","title":"اولین نور","excerpt":"یادداشت آزمایشی درباره‌ی نور.","cover":null,"tone":1,"tags":["نورپردازی","آموزش"],"publishedAt":"2026-12-01T00:00:00.000Z","readingMinutes":4,
+   "body":{"type":"doc","content":[{"type":"heading","attrs":{"level":2},"content":[{"type":"text","text":"شروع"}]},{"type":"paragraph","content":[{"type":"text","text":"متن "},{"type":"text","text":"پررنگ","marks":[{"type":"bold"}]},{"type":"text","text":" و <script>alert(1)</script> "},{"type":"text","text":"لینک بد","marks":[{"type":"link","attrs":{"href":"javascript:alert(1)"}}]}]},{"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"مورد اول"}]}]}]}]},
+   "videoIds":["v2","v1"]}],
+ "videos":[
+   {"id":"v1","title":"ساعت آبی","description":"فیلم کوتاه آزمایشی.","durationSec":252,"poster":null,"tone":1,"provider":"mock","providerId":"mock-1","embedUrl":null,"qualities":[]},
+   {"id":"v2","title":"پشت‌صحنه","description":"از چیدن نور تا کلاکت.","durationSec":176,"poster":null,"tone":0,"provider":"mock","providerId":"mock-2","embedUrl":null,"qualities":[]}],
+ "settings":{"bio":"","contact":{"instagram":"https://instagram.com/example","telegram":"","youtube":"","whatsapp":"","aparat":"","phone":"","email":"test@example.com"},
+   "hero":{"photo":"/uploads/hero-test.png","focusX":50,"focusY":13,"zoom":1,"lightX":45,"lightY":32,"spread":74,"side":"right"},
+   "content":{},"cinematicVideoUrl":null}}

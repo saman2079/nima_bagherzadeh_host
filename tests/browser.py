@@ -1,0 +1,59 @@
+"""Opens the pages in Chromium (desktop and phone), saves screenshots and fails on script errors."""
+import os
+
+from playwright.sync_api import sync_playwright
+
+BASE = "http://127.0.0.1:8080"
+errors = []
+os.makedirs("screenshots", exist_ok=True)
+
+
+def shoot(page, name, path, wait=4500, full=True):
+    page.goto(BASE + path)
+    page.wait_for_timeout(wait)
+    # Scroll through, so that everything revealed on scroll is in the picture.
+    page.evaluate("async () => { for (let y = 0; y < document.body.scrollHeight; y += 300) "
+                  "{ scrollTo(0, y); await new Promise(r => setTimeout(r, 90)); } scrollTo(0, 0); }")
+    page.wait_for_timeout(900)
+    page.screenshot(path=f"screenshots/{name}.jpg", type="jpeg", quality=70, full_page=full)
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    for device, options in [("desktop", {"viewport": {"width": 1366, "height": 800}}), ("phone", p.devices["Pixel 7"])]:
+        context = browser.new_context(**options)
+        page = context.new_page()
+        page.on("pageerror", lambda e: errors.append(f"{page.url}: {e}"))
+        page.on("console", lambda m: errors.append(f"{page.url}: {m.text}") if m.type == "error" else None)
+        for name, path in [("home", "/"), ("work", "/work"), ("articles", "/articles"),
+                           ("article", "/articles/first-light"), ("about", "/about")]:
+            shoot(page, f"{device}-{name}", path)
+        shoot(page, f"{device}-hall", "/watch/v1", wait=6000, full=False)
+
+        page.goto(BASE + "/admin/login")
+        page.fill("input[name=email]", "admin@example.com")
+        page.fill("input[name=password]", "correct-horse-battery")
+        page.click("main button[type=submit]")
+        page.wait_for_load_state()
+        if page.url.rstrip("/").endswith("/admin"):
+            shoot(page, f"{device}-admin-settings", "/admin/settings", wait=2000)
+            shoot(page, f"{device}-admin-video", "/admin/videos/new", wait=1000)
+            page.goto(BASE + "/admin/posts/new")
+            editor = page.locator(".ProseMirror")
+            editor.wait_for()
+            editor.click()
+            page.keyboard.type("متن آزمایشی ادیتور")
+            page.click("[data-cmd=bold]")
+            page.locator("[data-available] button").first.click()
+            page.screenshot(path=f"screenshots/{device}-admin-post.jpg", type="jpeg", quality=70, full_page=True)
+            body = page.input_value("input[name=body]")
+            if "متن آزمایشی ادیتور" not in body:
+                errors.append("editor did not fill the hidden field")
+            page.evaluate("window.onbeforeunload = null")
+        else:
+            errors.append(f"{device}: admin login failed")
+        context.close()
+    browser.close()
+
+if errors:
+    raise SystemExit("\n".join(errors))
