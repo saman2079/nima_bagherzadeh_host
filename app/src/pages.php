@@ -20,6 +20,8 @@ function route(string $path): void
         show_article($match[1]);
     } elseif (preg_match('#^/watch/([A-Za-z0-9_-]{1,40})$#', $path, $match)) {
         show_watch($match[1]);
+    } elseif ($path === '/presence') {
+        handle_presence();
     } elseif ($path === '/about') {
         page('about', ['settings' => site_settings()], [
             'title' => 'درباره', 'description' => 'نیما باقرزاده، فیلم‌ساز و فیلم‌بردار.',
@@ -52,7 +54,11 @@ function show_watch(string $id): void
         render('404', [], 404);
         return;
     }
-    page('watch', ['video' => $video], [
+    // Set when the visitor came from an article: the hall then links back to it.
+    $from = $_GET['from'] ?? null;
+    $article = is_string($from) && preg_match('/^[a-z0-9-]{1,191}$/', $from) ? published_post($from) : null;
+
+    page('watch', ['video' => $video, 'article' => $article], [
         'title' => $video['title'], 'description' => $video['description'], 'chrome' => false,
     ]);
 }

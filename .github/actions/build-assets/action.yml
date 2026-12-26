@@ -5,20 +5,26 @@ runs:
   using: composite
   steps:
   # From the Next.js repo: the licensed fonts (not copied into this repo) and its lockfile, so the
-  # editor is built from exactly the same Tiptap versions. Pinned to one commit on purpose.
+  # editor and the 3D hall are built from exactly the same Tiptap and three.js versions. Also the hall model. Pinned to one commit on purpose.
   - uses: actions/checkout@v4
     with:
       repository: saman2079/nima_bagherzadeh
       ref: b455c44d84179c756ed944bd29cec5cac85be731
-      sparse-checkout: app/fonts
+      sparse-checkout: |
+        app/fonts
+        public/models
       path: .site-source
 
-  - name: Build editor
+  - name: Build editor and 3D hall
     shell: bash
     run: |
       (cd .site-source && npm ci --ignore-scripts --no-audit --no-fund)
       NODE_PATH="$PWD/.site-source/node_modules" .site-source/node_modules/.bin/esbuild js-src/editor.js \
         --bundle --minify --format=iife --target=es2019 --outfile=public/assets/js/editor.js
+      NODE_PATH="$PWD/.site-source/node_modules" .site-source/node_modules/.bin/esbuild js-src/cinema3d.ts \
+        --bundle --minify --format=iife --target=es2020 --outfile=public/assets/js/cinema3d.js
+      mkdir -p public/assets/models
+      cp .site-source/public/models/hall.glb public/assets/models/
 
   # Runs even without FTP secrets, so a broken stylesheet is noticed early.
   - name: Build assets

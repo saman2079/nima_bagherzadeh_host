@@ -15,4 +15,6 @@
   - [x] Code written (never run on a host or seen in a browser).
   - [ ] Owner: run `/setup` with an admin e-mail and password, try saving and uploading.
 - [ ] 5. Cinema hall + presence.
+  - [x] 3D hall and live seats ported; checked on the stand-in host.
+  - [ ] Owner: try it on a real phone and computer.
 - [ ] 6. SEO files, media move, remove the health page, switch to the main domain.

@@ -19,7 +19,8 @@ def shoot(page, name, path, wait=4500, full=True):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    # Software WebGL, so the 3D hall can be drawn without a graphics card.
+    browser = p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     for device, options in [("desktop", {"viewport": {"width": 1366, "height": 800}}), ("phone", p.devices["Pixel 7"])]:
         context = browser.new_context(**options)
         page = context.new_page()
@@ -28,7 +29,14 @@ with sync_playwright() as p:
         for name, path in [("home", "/"), ("work", "/work"), ("articles", "/articles"),
                            ("article", "/articles/first-light"), ("about", "/about")]:
             shoot(page, f"{device}-{name}", path)
-        shoot(page, f"{device}-hall", "/watch/v1", wait=6000, full=False)
+        page.goto(BASE + "/watch/v1?demo=1&from=first-light")
+        page.wait_for_selector("[data-loading]", state="hidden", timeout=120000)
+        page.click("[data-act=skip]")
+        page.wait_for_timeout(8000)
+        page.screenshot(path=f"screenshots/{device}-hall.jpg", type="jpeg", quality=70)
+        page.click("[data-act=lights]")
+        page.wait_for_timeout(5000)
+        page.screenshot(path=f"screenshots/{device}-hall-lights.jpg", type="jpeg", quality=70)
 
         page.goto(BASE + "/admin/login")
         page.fill("input[name=email]", "admin@example.com")
@@ -53,6 +61,13 @@ with sync_playwright() as p:
         else:
             errors.append(f"{device}: admin login failed")
         context.close()
+
+    # Browsers without 3D (or with reduced motion) get the 2D hall.
+    context = browser.new_context(reduced_motion="reduce", viewport={"width": 1366, "height": 800})
+    page = context.new_page()
+    page.on("pageerror", lambda e: errors.append(f"{page.url}: {e}"))
+    shoot(page, "desktop-hall-2d", "/watch/v1", wait=1500, full=False)
+    context.close()
     browser.close()
 
 if errors:

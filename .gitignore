@@ -19,3 +19,5 @@
 /public/uploads/*
 !/public/uploads/.htaccess
 /app/storage/
+/public/assets/js/cinema3d.js
+/public/assets/models/

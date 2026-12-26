@@ -188,6 +188,25 @@ url = json.loads(send(image, 0, len(image), upload_id)[1])["url"]
 admin.form("/admin/settings/hero", {"_csrf": token, "photo": url, "focusX": "50", "focusY": "13", "zoom": "1",
                                     "lightX": "45", "lightY": "32", "spread": "74", "side": "right"})
 
+def seat(payload):
+    status, body, _ = visitor.request("/presence", json.dumps(payload).encode())
+    return status, body
+
+
+first = {"videoId": "v1", "visitorId": "visitor-aaaaaaaa"}
+second = {"videoId": "v1", "visitorId": "visitor-bbbbbbbb"}
+status, body = seat(first)
+check("presence: alone in the hall", status == 200 and json.loads(body)["occupants"] == [], body)
+status, body = seat(second)
+others = json.loads(body).get("occupants", [])
+check("presence: sees the other visitor", status == 200 and len(others) == 1 and others[0]["seat"] != 19, body)
+seat({**first, "leave": True})
+check("presence: leaving frees the seat", json.loads(seat(second)[1])["occupants"] == [])
+check("presence: unknown video", seat({"videoId": "nope", "visitorId": "visitor-aaaaaaaa"})[0] == 404)
+check("presence: bad input", seat({"videoId": "v1", "visitorId": "x"})[0] == 400)
+for path in ("/assets/js/cinema3d.js", "/assets/models/hall.glb"):
+    check(f"asset {path}", visitor.get(path)[0] == 200)
+
 guesser = Client()
 guess_token = guesser.csrf("/admin/login")
 for _ in range(9):

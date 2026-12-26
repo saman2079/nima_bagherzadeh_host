@@ -1,9 +1,13 @@
 <?php
-// 2D cinema hall (port of components/video/CinemaTheater.tsx). The 3D hall is stage 5.
-/** @var array $video */
+// Cinema hall (port of components/video/CinemaTheater.tsx): the 2D hall below, or the 3D one
+// (partials/hall3d.php) when the browser can draw it and the video is a file or a sample.
+/** @var array $video @var ?array $article */
 $embed = safe_url($video['embed_url']);
 $isFile = $video['provider'] === 'file' && $embed !== null;
 ?>
+<?php if (in_array($video['provider'], ['file', 'mock'], true)) {
+    partial('hall3d', ['video' => $video, 'article' => $article]);
+} ?>
 <noscript><style>.theater-curtain, .theater-lights { display: none } .theater-caption { opacity: 1 !important }</style></noscript>
 <div class="theater fixed inset-0 z-50 overflow-hidden bg-black text-text" data-theater data-stage="dark">
     <div class="theater-lights pointer-events-none absolute inset-0"></div>
@@ -13,7 +17,7 @@ $isFile = $video['provider'] === 'file' && $embed !== null;
     <div class="absolute inset-x-0 top-[9%] mx-auto w-[min(92vw,1100px,115dvh)]">
         <div class="theater-screen relative aspect-video overflow-hidden rounded-md bg-black" data-screen>
             <?php if ($isFile): ?>
-                <video src="<?= e($embed) ?>" controls playsinline <?php if (safe_url($video['poster_url'])): ?>poster="<?= e($video['poster_url']) ?>"<?php endif; ?> class="absolute inset-0 h-full w-full bg-black"></video>
+                <video src="<?= e($embed) ?>" controls playsinline preload="none" <?php if (safe_url($video['poster_url'])): ?>poster="<?= e($video['poster_url']) ?>"<?php endif; ?> class="absolute inset-0 h-full w-full bg-black"></video>
             <?php else: ?>
                 <?php partial('poster', [
                     'tone' => (int) $video['tone'], 'image' => $video['poster_url'], 'alt' => $video['title'], 'class' => 'absolute inset-0',
