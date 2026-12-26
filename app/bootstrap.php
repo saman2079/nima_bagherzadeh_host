@@ -10,6 +10,11 @@ ini_set('log_errors', '1');
 date_default_timezone_set('Asia/Tehran');
 
 require __DIR__ . '/src/http.php';
+require __DIR__ . '/src/view.php';
+require __DIR__ . '/src/format.php';
+require __DIR__ . '/src/richtext.php';
+require __DIR__ . '/src/content.php';
+require __DIR__ . '/src/pages.php';
 require __DIR__ . '/src/db.php';
 require __DIR__ . '/src/import.php';
 require __DIR__ . '/src/setup.php';
@@ -29,14 +34,4 @@ header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header_remove('X-Powered-By');
 
-// Routes. Until the public pages exist: the health page and the installer.
-switch (request_path()) {
-    case '/':
-        render('health', ['report' => health_report()]);
-        break;
-    case '/setup':
-        handle_setup();
-        break;
-    default:
-        render('404', [], 404);
-}
+route(request_path());

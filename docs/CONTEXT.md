@@ -16,9 +16,21 @@ client's host has no Node.js. No deadline; built stage by stage.
 - `app/` -> uploaded as `nima_app/`, outside the web root. `bootstrap.php` (errors, headers, routes),
   `src/` (functions), `views/` (templates), `schema.sql`, `config.example.php`
   (copied by hand to `config.php` on the host: database and `setup_key`).
-- `.github/workflows/deploy.yml` -> syntax check on PHP 8.0, then FTPS upload with `lftp`.
+- `styles/app.css` -> Tailwind source (ported `globals.css`); `public/assets/js/` -> `site.js`, `cinematic.js`,
+  `theater.js` (plain JS, no build).
+- `.github/workflows/deploy.yml` -> PHP 8.0 and JS syntax checks, builds the CSS with the pinned Tailwind
+  standalone CLI, fetches the fonts from the Next.js repo, then FTPS upload with `lftp`.
+
+## Pages
+
+`/`, `/work`, `/articles`, `/articles/<slug>`, `/watch/<id>` (2D hall), `/about`, 404.
+`/health` and `/setup` are temporary tools. Routes: `app/src/pages.php`.
 
 ## Decisions
+
+- Views keep the Tailwind classes of the React components, so the design can be compared class by class.
+  Class names must appear complete in `app/views`, `app/src/view.php` or `public/assets/js`.
+- Fonts (TRY Vesterbro, licensed) are not committed here: the workflow copies them from the Next.js repo.
 
 - App outside the web root: Nginx may serve files without reading `.htaccess`.
 - The deploy never deletes files on the host (protects `config.php`, uploads, SSL files).

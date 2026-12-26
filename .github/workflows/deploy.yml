@@ -3,7 +3,7 @@ name: Deploy to host
 on:
   push:
     branches: [main]
-    paths: ["app/**", "public/**", ".github/workflows/deploy.yml"]
+    paths: ["app/**", "public/**", "styles/**", ".github/workflows/deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,8 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/src:ro" -w /src php:8.0-cli \
             sh -c 'find app public -name "*.php" -print0 | xargs -0 -n1 php -l'
+      - name: JavaScript syntax check
+        run: for file in public/assets/js/*.js; do node --check "$file"; done
 
   deploy:
     needs: lint
@@ -35,6 +37,27 @@ jobs:
       FTP_PUBLIC_DIR: ${{ vars.FTP_PUBLIC_DIR }}
     steps:
       - uses: actions/checkout@v4
+
+      # The fonts are licensed, so this repo does not keep a second copy of them.
+      - uses: actions/checkout@v4
+        with:
+          repository: saman2079/nima_bagherzadeh
+          sparse-checkout: app/fonts
+          path: .site-source
+
+      # Runs even without FTP secrets, so a broken stylesheet is noticed early.
+      - name: Build assets
+        env:
+          TAILWIND_VERSION: v4.3.3
+          TAILWIND_SHA256: dc61b3ac6b8c9ca874c0cc4c57b2409791a64c5540404ca5f5367360babc313a
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/tailwindcss" \
+            "https://github.com/tailwindlabs/tailwindcss/releases/download/$TAILWIND_VERSION/tailwindcss-linux-x64"
+          echo "$TAILWIND_SHA256  $RUNNER_TEMP/tailwindcss" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/tailwindcss"
+          "$RUNNER_TEMP/tailwindcss" --input styles/app.css --output public/assets/app.css --minify
+          mkdir -p public/assets/fonts
+          cp .site-source/app/fonts/*.ttf public/assets/fonts/
 
       - name: Check settings
         id: settings

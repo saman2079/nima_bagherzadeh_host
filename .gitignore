@@ -8,3 +8,8 @@
 # Runtime files.
 *.log
 .DS_Store
+
+# Built or fetched by the deploy workflow.
+/public/assets/app.css
+/public/assets/fonts/
+/.site-source/

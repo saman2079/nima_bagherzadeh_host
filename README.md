@@ -41,7 +41,8 @@
 ### ۴. اجرا
 
 تب **Actions → Deploy to host → Run workflow**. بعد `https://test.<دامنه>` را باز کن.
-باید صفحه‌ی «سلام» با نسخه‌ی PHP را ببینی.
+آدرس `https://test.<دامنه>/health` باید صفحه‌ی «سلام» با نسخه‌ی PHP را نشان بدهد.
+(خود سایت بعد از راه‌اندازی دیتابیس، پایین‌تر، بالا می‌آید.)
 
 ## راه‌اندازی دیتابیس (فقط یک بار)
 
@@ -69,10 +70,13 @@
 | پوشه | روی هاست | کار |
 | --- | --- | --- |
 | `public/` | پوشه‌ی وب (`public_html/test`) | فقط `index.php` و فایل‌های استاتیک |
+| `styles/` | آپلود نمی‌شود | منبع CSS؛ در GitHub Actions ساخته می‌شود |
 | `app/` | `nima_app` (بیرون از وب) | کد PHP، صفحه‌ها، تنظیمات |
 
 ## اجرا روی کامپیوتر خودت
 
 ```bash
+# یک بار CSS و فونت‌ها را بساز (Tailwind standalone CLI لازم است)
+tailwindcss -i styles/app.css -o public/assets/app.css
 php -S localhost:8000 -t public public/index.php
 ```

@@ -9,6 +9,8 @@
   - [x] Schema, `/setup` installer and importer, database status on the health page (not run on MySQL yet).
   - [ ] Owner: create the database and `config.php`, run `/setup`.
 - [ ] 3. Public pages in PHP with the same design.
+  - [x] Home, work, articles, article, about, 2D cinema hall, 404, scripts, CSS build (not seen in a browser yet).
+  - [ ] Owner: compare with the current site on the test subdomain (phone and desktop).
 - [ ] 4. Admin panel (login, articles, videos, settings, uploads).
 - [ ] 5. Cinema hall + presence.
 - [ ] 6. SEO files, media move, remove the health page, switch to the main domain.

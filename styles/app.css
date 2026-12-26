@@ -1,0 +1,207 @@
+/* Ported from app/globals.css of the Next.js site. Built by the deploy workflow with the
+   Tailwind standalone CLI into public/assets/app.css. */
+@import "tailwindcss" source(none);
+@source "../app/views";
+@source "../app/src/view.php";
+@source "../public/assets/js";
+
+@font-face { font-family: "TRY Vesterbro"; font-weight: 300; font-display: swap; src: url("/assets/fonts/TRYVesterbro-Light.ttf") format("truetype"); }
+@font-face { font-family: "TRY Vesterbro"; font-weight: 400; font-display: swap; src: url("/assets/fonts/TRYVesterbro-Regular.ttf") format("truetype"); }
+@font-face { font-family: "TRY Vesterbro"; font-weight: 500; font-display: swap; src: url("/assets/fonts/TRYVesterbro-Medium.ttf") format("truetype"); }
+@font-face { font-family: "TRY Vesterbro"; font-weight: 700; font-display: swap; src: url("/assets/fonts/TRYVesterbro-Bold.ttf") format("truetype"); }
+@font-face { font-family: "TRY Vesterbro"; font-weight: 800; font-display: swap; src: url("/assets/fonts/TRYVesterbro-ExtraBold.ttf") format("truetype"); }
+@font-face { font-family: "TRY Vesterbro"; font-weight: 900; font-display: swap; src: url("/assets/fonts/TRYVesterbro-Poster.ttf") format("truetype"); }
+
+
+:root {
+  /* cinematic blue-hour palette: ink navy, cobalt glow, cool haze, tiny warm gold */
+  --bg: #050c18;
+  --surface: #081426;
+  --surface-card: #0f2240;
+  --surface-2: #0d1a30;
+  --text: #eaf1fb;
+  --text-muted: #94a7c2;
+  --haze: #6fa3d8;
+  --steel: #2f5c8f;
+  --accent: #e0b070;
+  --electric: #2f6bff;
+  --cyan: #5cc8ff;
+  --ember: #e5484d;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--surface-card);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-haze: var(--haze);
+  --color-steel: var(--steel);
+  --color-accent: var(--accent);
+  --color-electric: var(--electric);
+  --color-cyan: var(--cyan);
+  --color-ember: var(--ember);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --font-sans: "TRY Vesterbro", Vazirmatn, ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg);
+  background-image: linear-gradient(180deg, var(--surface) 0%, var(--bg) 60%);
+  color: var(--text);
+  font-family: "TRY Vesterbro", Vazirmatn, ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.9;
+}
+
+::selection {
+  background: var(--steel);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Article / editor typography (used by components/site/RichText and the admin editor). */
+.rich > * + * { margin-block-start: 1.5rem; }
+.rich h2 { font-size: 1.6rem; font-weight: 700; line-height: 1.5; margin-block-start: 2.5rem; color: var(--text); }
+.rich h3 { font-size: 1.3rem; font-weight: 700; margin-block-start: 2rem; color: var(--text); }
+.rich h4 { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+.rich ul, .rich ol { padding-inline-start: 1.5rem; }
+.rich ul { list-style: disc; }
+.rich ol { list-style: decimal; }
+.rich li + li { margin-block-start: 0.4rem; }
+.rich a { color: var(--haze); text-decoration: underline; text-underline-offset: 4px; }
+.rich blockquote { border-inline-start: 3px solid var(--accent); padding-inline-start: 1rem; color: var(--text-muted); }
+.rich code { background: var(--surface-card); border-radius: 0.375rem; padding: 0.1rem 0.4rem; font-size: 0.9em; }
+.rich pre { background: var(--surface-2); border-radius: 0.75rem; padding: 1rem; overflow-x: auto; }
+.rich pre code { background: none; padding: 0; }
+.rich hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--steel) 50%, transparent); }
+.rich img { border-radius: 1rem; max-width: 100%; height: auto; }
+/* End credits in the cinema hall: article text scrolls up slowly. */
+@keyframes credits-roll { from { transform: translateY(70%); } to { transform: translateY(-105%); } }
+.credits-roll { animation: credits-roll 70s linear forwards; }
+@media (prefers-reduced-motion: reduce) { .credits-roll { animation: none; } }
+
+
+/* ---------- Cinematic blue look: aurora, glass, reflections ---------- */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -9;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 78% 12%, rgba(47, 107, 255, 0.28), transparent 70%),
+    radial-gradient(38% 32% at 8% 78%, rgba(92, 200, 255, 0.14), transparent 70%),
+    radial-gradient(30% 26% at 55% 105%, rgba(224, 176, 112, 0.10), transparent 70%);
+}
+@keyframes aurora {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(3%, 2%, 0) scale(1.08); }
+}
+
+/* a very light glass: faint fill, hairline border, top highlight */
+.glass {
+  background: linear-gradient(180deg, rgba(40, 70, 120, 0.30), rgba(12, 26, 48, 0.55));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 24px 60px -32px rgba(0, 0, 0, 0.9);
+}
+
+/* specular light that follows the finger / pointer (vars set by PointerLight) */
+.sheen { position: relative; isolation: isolate; }
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(140, 190, 255, 0.28), rgba(92, 200, 255, 0.08) 40%, transparent 70%);
+}
+.sheen[data-lit="1"]::after, .sheen:hover::after { opacity: 1; }
+
+.lift { transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.45s ease, border-color 0.3s ease; }
+.lift:hover { transform: translateY(-4px); border-color: rgba(111, 163, 216, 0.45); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 30px 70px -30px rgba(47, 107, 255, 0.45); }
+
+/* glossy floor reflection under headings and posters (Chromium/Android; ignored elsewhere) */
+.reflect { -webkit-box-reflect: below -0.35em linear-gradient(transparent 55%, rgba(255, 255, 255, 0.16)); }
+.reflect-sm { }
+
+/* slow light streak across the hero, like a sweep of a lens flare */
+@keyframes streak { from { transform: translateX(-60%) skewX(-18deg); } to { transform: translateX(160%) skewX(-18deg); } }
+.streak::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 28%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(140, 190, 255, 0.10), transparent);
+  animation: none;
+}
+
+.btn-glow { box-shadow: 0 0 0 0 rgba(224, 176, 112, 0.0), 0 10px 30px -10px rgba(224, 176, 112, 0.55); transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease; }
+.btn-glow:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 0 40px -6px rgba(224, 176, 112, 0.6); }
+
+/* opacity only: a transform here would trap position:fixed children (the cinema hall) inside the page box */
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+.page-in { animation: page-in 0.45s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, .streak::before, .page-in { animation: none; }
+  .reflect, .reflect-sm { -webkit-box-reflect: unset; }
+}
+
+/* Hero projector grain (the flicker itself is driven by components/site/HeroPhoto.tsx). */
+@keyframes grain-shift { 0% { transform: translate(0,0); } 25% { transform: translate(-3%,2%); } 50% { transform: translate(2%,-3%); } 75% { transform: translate(-2%,-1%); } 100% { transform: translate(3%,3%); } }
+.hero-grain { opacity: .05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.9'/></svg>"); }
+@media (prefers-reduced-motion: reduce) { .hero-grain { animation: none; } }
+
+/* dust motes drifting in the hero light shaft (transform only) */
+@keyframes mote { from { transform: translate3d(0, 0, 0); opacity: .15; } 50% { opacity: .6; } to { transform: translate3d(var(--dx), var(--dy), 0); opacity: .2; } }
+.mote { animation: mote var(--d, 22s) ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .mote { animation: none; opacity: .3; } }
+
+/* ---------- Scroll reveal (site.js adds .in) ---------- */
+.js .reveal { opacity: 0; translate: 0 16px; transition: opacity 0.6s ease-out var(--delay, 0s), translate 0.6s ease-out var(--delay, 0s); }
+.js .reveal.in { opacity: 1; translate: none; }
+@media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; translate: none; transition: none; } }
+
+/* ---------- 2D cinema hall (theater.js moves data-stage: dark -> curtains -> playing) ---------- */
+.theater-lights { background: radial-gradient(ellipse at 50% 20%, #1b3550 0%, #071321 70%); transition: opacity 1.8s; }
+.theater:not([data-stage="dark"]) .theater-lights { opacity: 0; }
+.theater-beam {
+  background: linear-gradient(180deg, rgba(214,164,93,0) 0%, rgba(117,150,181,0.10) 40%, rgba(232,237,245,0.12) 100%);
+  clip-path: polygon(48% 0, 52% 0, 88% 100%, 12% 100%);
+  filter: blur(18px);
+  opacity: 0;
+  transition: opacity 2s;
+}
+.theater[data-stage="curtains"] .theater-beam { opacity: 0.5; }
+.theater[data-stage="playing"] .theater-beam { opacity: 1; }
+.theater-screen { transition: box-shadow 2s; }
+.theater[data-stage="playing"] .theater-screen { box-shadow: 0 0 120px 30px rgba(117,150,181,0.35), 0 0 260px 80px rgba(214,164,93,0.12); }
+.theater-caption { opacity: 0; transition: opacity 1s; }
+.theater[data-stage="playing"] .theater-caption { opacity: 1; }
+.theater-curtain { transition: transform 2.2s ease-in-out; }
+.theater-curtain-start { background: repeating-linear-gradient(90deg, #3a0f14 0 22px, #5a1820 22px 44px); box-shadow: inset -30px 0 60px rgba(0,0,0,0.6); }
+.theater-curtain-end { background: repeating-linear-gradient(90deg, #5a1820 0 22px, #3a0f14 22px 44px); box-shadow: inset 30px 0 60px rgba(0,0,0,0.6); }
+.theater:not([data-stage="dark"]) .theater-curtain-start { transform: translateX(100%); }
+.theater:not([data-stage="dark"]) .theater-curtain-end { transform: translateX(-100%); }

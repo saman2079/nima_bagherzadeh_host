@@ -2,6 +2,14 @@
 Options -Indexes
 DirectoryIndex index.php
 
+# Asset URLs carry ?v=<commit>, fonts never change.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+</IfModule>
+
 # Everything that is not a real file or folder goes to the front controller.
 <IfModule mod_rewrite.c>
     RewriteEngine On
