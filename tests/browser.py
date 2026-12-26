@@ -38,7 +38,8 @@ with sync_playwright() as p:
                                   " scripts: [...document.scripts].map(s => s.src)})")
             page.screenshot(path=f"screenshots/{device}-hall-stuck.jpg", type="jpeg", quality=60)
             raise SystemExit(f"the 3D hall never opened: {state}; errors: {errors}")
-        page.click("[data-act=skip]")
+        # The intro may already be over on a slow machine, then the button is gone.
+        page.eval_on_selector("[data-act=skip]", "button => button.click()")
         page.wait_for_timeout(8000)
         page.screenshot(path=f"screenshots/{device}-hall.jpg", type="jpeg", quality=70)
         page.click("[data-act=lights]")
