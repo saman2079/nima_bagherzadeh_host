@@ -869,7 +869,8 @@ async function start() {
 }
 
 joinHall();
-start().catch(() => {
+start().catch((error) => {
+  console.error('3D hall failed:', error?.stack ?? error);
   // No 3D after all (no WebGL context, out of memory): use the 2D hall instead.
   videoElRef.current?.pause();
   (window as any).startCinema2d();
