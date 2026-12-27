@@ -18,6 +18,9 @@ $description = $meta['description'] ?? 'وب‌سایت شخصی نیما باق
     <meta property="og:site_name" content="نیما باقرزاده">
     <meta property="og:title" content="<?= e($title) ?>">
     <meta property="og:description" content="<?= e($description) ?>">
+    <meta property="og:url" content="<?= e(site_url() . request_path()) ?>">
+    <link rel="canonical" href="<?= e(site_url() . request_path()) ?>">
+    <link rel="alternate" type="application/rss+xml" title="نیما باقرزاده" href="/feed.xml">
     <script>document.documentElement.classList.add('js')</script>
     <link rel="preload" href="/assets/fonts/TRYVesterbro-Regular.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="<?= e(asset('app.css')) ?>">

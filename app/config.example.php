@@ -9,6 +9,8 @@ return [
         'user'     => '',
         'password' => '',
     ],
+    // Public address for the sitemap and feed, e.g. 'https://example.ir'. Empty: taken from the request.
+    'site_url' => '',
     // Enables /setup. At least 16 random characters; empty it again after the import.
     'setup_key' => '',
 ];

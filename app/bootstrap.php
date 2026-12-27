@@ -24,6 +24,7 @@ require __DIR__ . '/src/input.php';
 require __DIR__ . '/src/upload.php';
 require __DIR__ . '/src/admin.php';
 require __DIR__ . '/src/presence.php';
+require __DIR__ . '/src/seo.php';
 
 set_exception_handler(static function (Throwable $error): void {
     error_log((string) $error);

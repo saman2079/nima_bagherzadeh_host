@@ -20,6 +20,12 @@ function route(string $path): void
         show_article($match[1]);
     } elseif (preg_match('#^/watch/([A-Za-z0-9_-]{1,40})$#', $path, $match)) {
         show_watch($match[1]);
+    } elseif ($path === '/robots.txt') {
+        show_robots();
+    } elseif ($path === '/sitemap.xml') {
+        show_sitemap();
+    } elseif ($path === '/feed.xml') {
+        show_feed();
     } elseif ($path === '/presence') {
         handle_presence();
     } elseif ($path === '/about') {

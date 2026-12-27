@@ -47,6 +47,11 @@ plain DOM). If it cannot start, the 2D hall takes over. `hall.glb` is copied fro
 time (not committed). `POST /presence` (`app/src/presence.php`) hands out the 42 seats; a seat expires after
 25 s. `?demo=1` fills sample seats, `?from=<slug>` links back to the article.
 
+## SEO
+
+`app/src/seo.php`: `/robots.txt` (a `test.` host is closed to search engines), `/sitemap.xml`, `/feed.xml`;
+canonical and OpenGraph tags in the layout. `site_url` in config.php is optional.
+
 ## Admin panel
 
 `/admin` (routes and saving in `app/src/admin.php`, login in `auth.php`, views in `views/admin/`).

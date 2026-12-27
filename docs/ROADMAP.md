@@ -18,3 +18,5 @@
   - [x] 3D hall and live seats ported; checked on the stand-in host.
   - [ ] Owner: try it on a real phone and computer.
 - [ ] 6. SEO files, media move, remove the health page, switch to the main domain.
+  - [x] sitemap, robots, RSS, canonical/OpenGraph tags.
+  - [ ] Media move, remove the health page, main domain (needs the host).

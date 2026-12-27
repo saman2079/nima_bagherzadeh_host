@@ -1,4 +1,5 @@
 """Drives the stand-in host over HTTP: install, public pages, admin, uploads. Stdlib only."""
+import xml.etree.ElementTree as ElementTree
 import http.cookiejar
 import json
 import os
@@ -206,6 +207,18 @@ check("presence: unknown video", seat({"videoId": "nope", "visitorId": "visitor-
 check("presence: bad input", seat({"videoId": "v1", "visitorId": "x"})[0] == 400)
 for path in ("/assets/js/cinema3d.js", "/assets/models/hall.glb"):
     check(f"asset {path}", visitor.get(path)[0] == 200)
+
+for path, needle in (("/robots.txt", "Sitemap: http://127.0.0.1:8080/sitemap.xml"),
+                     ("/sitemap.xml", "/articles/first-light</loc>"),
+                     ("/feed.xml", "<item>")):
+    status, body, _ = visitor.get(path)
+    check(f"seo {path}", status == 200 and needle in body, body)
+    if path.endswith(".xml"):
+        try:
+            ElementTree.fromstring(body.encode())
+            check(f"{path} is valid XML", True)
+        except ElementTree.ParseError as error:
+            check(f"{path} is valid XML", False, str(error))
 
 guesser = Client()
 guess_token = guesser.csrf("/admin/login")
