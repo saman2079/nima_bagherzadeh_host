@@ -95,9 +95,11 @@ jobs:
         with:
           php-version: "8.2"
           extensions: pdo_mysql, mbstring
+      # An empty root password, like XAMPP, so the script writes its own config.php.
       - name: Start MySQL
-        run: |
-          net start MySQL
-          Set-Content app/config.php "<?php return ['db' => ['host' => '127.0.0.1', 'name' => 'nima', 'user' => 'root', 'password' => 'root'], 'setup_key' => ''];"
         shell: pwsh
+        run: |
+          mysqld --initialize-insecure --datadir="$env:RUNNER_TEMP\mysql"
+          Start-Process mysqld -ArgumentList "--datadir=$env:RUNNER_TEMP\mysql"
+          Start-Sleep 15
       - run: node tools/local.mjs --check
