@@ -30,6 +30,9 @@ takes desktop and phone screenshots (artifact and
 the force-replaced `screenshots` branch), and any PHP warning in the log fails the run.
 It does not cover the real host: FTP, Nginx in front, host limits.
 
+`node tools/local.mjs` is the same on the owner's computer (builds, creates and fills the database, starts
+`php -S`); the `local` job checks it on Windows. Its SOURCE_REF and TAILWIND pins must match `build-assets`.
+
 ## Pages
 
 `/`, `/work`, `/articles`, `/articles/<slug>`, `/watch/<id>` (cinema hall), `/about`, 404.

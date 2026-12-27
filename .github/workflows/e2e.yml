@@ -84,3 +84,20 @@ jobs:
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
             commit -qm "Screenshots of ${{ github.sha }}"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }}" screenshots
+
+  # The one-command local run of the README, on Windows like the owner's likely setup.
+  local:
+    name: Local run on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo_mysql, mbstring
+      - name: Start MySQL
+        run: |
+          net start MySQL
+          Set-Content app/config.php "<?php return ['db' => ['host' => '127.0.0.1', 'name' => 'nima', 'user' => 'root', 'password' => 'root'], 'setup_key' => ''];"
+        shell: pwsh
+      - run: node tools/local.mjs --check

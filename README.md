@@ -78,8 +78,20 @@
 
 ## اجرا روی کامپیوتر خودت
 
+**یک بار نصب کن:** [Git](https://git-scm.com/downloads)، [Node.js](https://nodejs.org) (نسخه‌ی ۲۰ به بالا) و
+[XAMPP](https://www.apachefriends.org) (PHP و MySQL را با هم دارد).
+
+بعد XAMPP Control Panel را باز کن و فقط جلوی **MySQL** دکمه‌ی **Start** را بزن، و در ترمینال:
+
 ```bash
-# یک بار CSS و فونت‌ها را بساز (Tailwind standalone CLI لازم است)
-tailwindcss -i styles/app.css -o public/assets/app.css
-php -S localhost:8000 -t public public/index.php
+git clone https://github.com/saman2079/nima_bagherzadeh_host
+cd nima_bagherzadeh_host
+node tools/local.mjs
 ```
+
+وقتی نوشت `Starting`، باز کن: <http://127.0.0.1:8000>
+
+- پنل: <http://127.0.0.1:8000/admin> با ایمیل `admin@example.com` و رمز `local-admin-1234` (فقط روی کامپیوتر خودت).
+- بار اول چند دقیقه طول می‌کشد. خاموش کردن: `Ctrl+C`.
+- برای دیدن تغییرات جدید: `git pull` و دوباره همان دستور.
+- اگر MySQL تو رمز دارد، رمز را در `app/config.php` بنویس (بار اول خودش ساخته می‌شود).
