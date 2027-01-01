@@ -72,7 +72,14 @@ toggleUiRef.current = () => {
 };
 
 function setPlaying(value: boolean) { playing = value; show('playing', value); show('paused', !value); if (!value) paintUi(true); }
-function setMuted(value: boolean) { show('muted', value); show('audible', !value); }
+function setMuted(value: boolean) { show('muted', value); show('audible', !value); if (!value) $('[data-unmute]')!.hidden = true; }
+// The browser refused to start with sound (always on iPhone): the film runs muted until the visitor taps.
+function askForSound() { setMuted(true); $('[data-unmute]')!.hidden = false; }
+
+// iPhone and iPad play a video silently once it is routed through Web Audio that was not started by a tap
+// (and with the silent switch on), so there the film keeps its plain sound, without the hall effect.
+const isApple = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (isApple) button('sound')?.remove();
 function setEnded(value: boolean) { $('[data-ended]')!.hidden = !value; }
 function setFx(value: boolean) { button('effects')!.classList.toggle('text-accent', value); }
 function setOffCenter(value: boolean) { button('recenter')!.hidden = !value; }
@@ -157,6 +164,13 @@ const actions: Record<string, (el: HTMLElement) => void> = {
     $('[data-sound-label]')!.textContent = `صدای سینما ${on ? 'روشن' : 'خاموش'}`;
   },
   mute: toggleMute,
+  unmute: () => {
+    const v = videoElRef.current;
+    if (!v) return;
+    v.muted = false;
+    setMuted(false);
+    v.play().then(() => setPlaying(true)).catch(() => {});
+  },
   info: () => { $('[data-sheet]')!.hidden = false; },
 };
 
@@ -635,7 +649,7 @@ async function start() {
       let directPanRef: StereoPannerNode | null = null;
       let audio: { ac: AudioContext; wet: GainNode; dry: GainNode; low: BiquadFilterNode; mid: BiquadFilterNode; high: BiquadFilterNode } | null = null;
       const initAudio = (v: HTMLVideoElement) => {
-        if (audio) return;
+        if (audio || isApple) return;
         try {
           const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
           const ac = new AC();
@@ -707,13 +721,15 @@ async function start() {
           comp.connect(ac.destination);
           audio = { ac, wet, dry, low, mid, high };
           ac.resume().catch(() => {});
+          // Elsewhere too the context may start suspended: any tap or click wakes it.
+          root.addEventListener("pointerdown", () => { ac.resume().catch(() => {}); });
         } catch { /* no CORS / unsupported: plain sound */ }
       };
       const play = () => {
         const v = videoElRef.current;
         if (!v) return;
         initAudio(v);
-        v.play().then(() => setPlaying(true)).catch(() => { v.muted = true; setMuted(true); v.play().catch(() => setPlaying(false)); });
+        v.play().then(() => setPlaying(true)).catch(() => { v.muted = true; askForSound(); v.play().catch(() => setPlaying(false)); });
       };
       ctl.current.replay = () => {
         const v = videoElRef.current;

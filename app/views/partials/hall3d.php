@@ -39,6 +39,10 @@ $button = 'rounded-full bg-bg/75 transition hover:text-accent';
         </div>
     </div>
 
+    <button type="button" data-act="unmute" data-unmute hidden class="absolute left-1/2 top-20 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-bg">
+        برای شنیدن صدا بزن
+    </button>
+
     <div data-flash hidden dir="ltr" class="pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/55 px-5 py-3 text-lg font-bold tabular-nums"></div>
 
     <div data-ended hidden class="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-3 bg-gradient-to-t from-black/75 to-transparent p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-16">

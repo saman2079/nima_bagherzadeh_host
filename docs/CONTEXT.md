@@ -45,7 +45,8 @@ hall when WebGL works and motion is not reduced: `views/partials/hall3d.php` (co
 `js-src/cinema3d.ts` (port of `Cinema3D.tsx` + `usePresence.ts`; scene code kept as in the original, state is
 plain DOM). If it cannot start, the 2D hall takes over. `hall.glb` is copied from the Next.js repo at build
 time (not committed). `POST /presence` (`app/src/presence.php`) hands out the 42 seats; a seat expires after
-25 s. `?demo=1` fills sample seats, `?from=<slug>` links back to the article.
+25 s. On iPhone/iPad the Web Audio hall effect is off (it silenced the film); if sound
+autoplay is refused, a button asks for a tap. `?demo=1` fills sample seats, `?from=<slug>` links back to the article.
 
 ## SEO
 
