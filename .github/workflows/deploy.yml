@@ -3,13 +3,7 @@ name: Deploy to host
 on:
   push:
     branches: [main]
-    paths:
-      - "app/**"
-      - "public/**"
-      - "styles/**"
-      - "js-src/**"
-      - ".github/actions/**"
-      - ".github/workflows/deploy.yml"
+    paths: ["app/**", "public/**", "styles/**", "js-src/**", ".github/actions/**", ".github/workflows/deploy.yml"]
   workflow_dispatch:
 
 permissions:
@@ -20,46 +14,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build and validate
+  lint:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
+      # Oldest PHP we support, so newer syntax is caught before it reaches the host.
       - name: PHP syntax check
         run: |
           docker run --rm -v "$PWD:/src:ro" -w /src php:8.0-cli \
             sh -c 'find app public -name "*.php" -print0 | xargs -0 -n1 php -l'
-
       - name: JavaScript syntax check
-        run: |
-          for file in public/assets/js/*.js; do
-            node --check "$file"
-          done
-
-      - name: Build production assets
-        uses: ./.github/actions/build-assets
-
-      - name: Stamp release version
-        run: |
-          mkdir -p app
-          echo "${GITHUB_SHA::7}" > app/version.txt
-
-      - name: Package deployment
-        run: tar -czf deploy.tar.gz app public
-
-      - name: Save deploy package
-        uses: actions/upload-artifact@v4
-        with:
-          name: nima-host-deploy
-          path: deploy.tar.gz
-          if-no-files-found: error
-          retention-days: 14
+        run: for file in public/assets/js/*.js; do node --check "$file"; done
 
   deploy:
-    name: Upload to DirectAdmin
-    needs: build
+    needs: lint
     runs-on: ubuntu-latest
     env:
       FTP_HOST: ${{ secrets.FTP_HOST }}
@@ -68,63 +36,46 @@ jobs:
       FTP_APP_DIR: ${{ vars.FTP_APP_DIR }}
       FTP_PUBLIC_DIR: ${{ vars.FTP_PUBLIC_DIR }}
     steps:
-      - name: Download deploy package
-        uses: actions/download-artifact@v4
-        with:
-          name: nima-host-deploy
+      - uses: actions/checkout@v4
 
-      - name: Extract deploy package
-        run: tar -xzf deploy.tar.gz
+      - uses: ./.github/actions/build-assets
 
-      - name: Validate FTP settings
+      - name: Check settings
         id: settings
-        shell: bash
         run: |
+          if [ -z "$FTP_HOST$FTP_USER$FTP_PASSWORD" ]; then
+            echo "::warning::FTP secrets are not set yet, upload skipped. See README.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           for name in FTP_HOST FTP_USER FTP_PASSWORD FTP_APP_DIR FTP_PUBLIC_DIR; do
-            if [ -z "${!name}" ]; then
-              echo "::error::$name is not configured in GitHub Actions"
-              exit 1
-            fi
+            if [ -z "${!name}" ]; then echo "::error::$name is not set"; exit 1; fi
           done
-
+          # public/index.php looks for a folder with exactly this name.
           app_dir="${FTP_APP_DIR%/}"
-          public_dir="${FTP_PUBLIC_DIR%/}"
           if [ "${app_dir##*/}" != "nima_app" ]; then
-            echo "::error::FTP_APP_DIR must end with nima_app"
-            exit 1
+            echo "::error::FTP_APP_DIR must end with nima_app"; exit 1
           fi
-          if [ "${public_dir##*/}" != "public_html" ]; then
-            echo "::error::FTP_PUBLIC_DIR must end with public_html"
-            exit 1
-          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
-      - name: Install lftp
+      - name: Upload over FTPS
+        if: steps.settings.outputs.ready == 'true'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq lftp
-
-      - name: Deploy over explicit FTPS
-        shell: bash
-        run: |
-          set -euo pipefail
+          echo "${GITHUB_SHA::7}" > app/version.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
           export LFTP_PASSWORD="$FTP_PASSWORD"
-
-          # Passive mode is required by many shared-hosting FTP firewalls.
-          # FTPS protects both the login and file-transfer connection.
+          # Nothing is ever deleted on the host (no --delete), on purpose.
+          # The app goes first, so new public files never meet an old app.
           lftp <<EOF
           set cmd:fail-exit true
           set net:max-retries 2
           set net:timeout 30
-          set net:reconnect-interval-base 5
-          set ftp:passive-mode true
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
           set ssl:verify-certificate yes
           set ftp:list-options -a
           open --user "$FTP_USER" --env-password "ftp://$FTP_HOST"
-          mkdir -p "$FTP_APP_DIR"
-          mkdir -p "$FTP_PUBLIC_DIR"
-          mirror --reverse --verbose --parallel=2 app "$FTP_APP_DIR"
-          mirror --reverse --verbose --parallel=2 public "$FTP_PUBLIC_DIR"
-          bye
+          mkdir -p -f "$FTP_APP_DIR" "$FTP_PUBLIC_DIR"
+          mirror --reverse --verbose app "$FTP_APP_DIR"
+          mirror --reverse --verbose public "$FTP_PUBLIC_DIR"
           EOF
